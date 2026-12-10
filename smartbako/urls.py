@@ -1,7 +1,7 @@
-
 """URL utama aplikasi SmartBako."""
 
-from django.urls import path
+from django.contrib.auth import views as auth_views
+from django.urls import path, reverse_lazy
 
 from . import views
 
@@ -31,6 +31,51 @@ urlpatterns = [
     path("masuk/", views.login_pengguna, name="login"),
     path("daftar/", views.registrasi_pengguna, name="registrasi"),
     path("keluar/", views.logout_pengguna, name="logout"),
+
+    # ==============================
+    # LUPA KATA SANDI
+    # (memakai fitur bawaan Django, hanya template-nya yang dibuat sendiri)
+    # ==============================
+
+    # 1. Pengguna mengisi email.
+    path(
+        "lupa-password/",
+        auth_views.PasswordResetView.as_view(
+            template_name="smartbako/auth/lupa_password.html",
+            email_template_name="smartbako/auth/email/reset_password_email.txt",
+            subject_template_name="smartbako/auth/email/reset_password_subjek.txt",
+            success_url=reverse_lazy("smartbako:lupa_password_terkirim"),
+        ),
+        name="lupa_password",
+    ),
+
+    # 2. Pemberitahuan bahwa email sudah dikirim.
+    path(
+        "lupa-password/terkirim/",
+        auth_views.PasswordResetDoneView.as_view(
+            template_name="smartbako/auth/lupa_password_terkirim.html",
+        ),
+        name="lupa_password_terkirim",
+    ),
+
+    # 3. Link dari email: pengguna membuat kata sandi baru.
+    path(
+        "reset-password/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name="smartbako/auth/reset_password.html",
+            success_url=reverse_lazy("smartbako:reset_password_selesai"),
+        ),
+        name="reset_password",
+    ),
+
+    # 4. Kata sandi berhasil diganti.
+    path(
+        "reset-password/selesai/",
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name="smartbako/auth/reset_password_selesai.html",
+        ),
+        name="reset_password_selesai",
+    ),
 ]
 
 # Menggabungkan URL pengguna dan admin ke URL utama.

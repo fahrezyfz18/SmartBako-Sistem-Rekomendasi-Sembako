@@ -176,7 +176,14 @@ EMAIL_BACKEND = config(
     default="django.core.mail.backends.console.EmailBackend",
 )
 
+# Alamat pengirim email (misalnya email lupa kata sandi).
+DEFAULT_FROM_EMAIL = config(
+    "DEFAULT_FROM_EMAIL",
+    default="SmartBako <noreply@smartbako.local>",
+)
 
+# Tautan lupa kata sandi berlaku selama 1 jam (dalam detik).
+PASSWORD_RESET_TIMEOUT = 60 * 60
 # ==================================================
 # PENGATURAN PRODUKSI
 # ==================================================

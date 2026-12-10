@@ -1,13 +1,28 @@
-
 from decimal import Decimal
 
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.templatetags.static import static
 
 
 # Batas stok produk yang dianggap terbatas
 BATAS_STOK_TERBATAS = 10
+
+# Gambar ilustrasi untuk setiap kategori (ada di folder static).
+# Semua produk dalam satu kategori memakai gambar yang sama.
+GAMBAR_KATEGORI = {
+    "Beras": "beras.png",
+    "Garam": "garam.png",
+    "Gula": "gula.png",
+    "Kecap dan Bumbu": "kecap_dan_bumbu.png",
+    "Kopi dan Teh": "kopi_dan_teh.png",
+    "Mi Instan": "mi_instan.png",
+    "Minyak Goreng": "minyak_goreng.png",
+    "Susu": "susu.png",
+    "Telur": "telur.png",
+    "Tepung": "tepung.png",
+}
 
 
 # Tabel kategori produk
@@ -95,6 +110,30 @@ class Produk(models.Model):
             return None
 
         return self.harga / self.ukuran
+
+    @property
+    def url_gambar(self):
+        """
+        Alamat gambar yang ditampilkan untuk produk ini.
+
+        1. Jika admin sudah mengunggah foto asli, foto itu yang dipakai.
+        2. Jika belum (atau masih gambar dummy dari seed),
+           dipakai gambar ilustrasi sesuai kategorinya.
+        3. Jika kategorinya tidak punya gambar, hasilnya kosong
+           sehingga template menampilkan ikon pengganti.
+        """
+
+        nama_file = self.gambar.name if self.gambar else ""
+
+        if nama_file and not nama_file.startswith("produk/dummy-"):
+            return self.gambar.url
+
+        gambar_kategori = GAMBAR_KATEGORI.get(self.kategori.nama)
+
+        if gambar_kategori:
+            return static(f"smartbako/images/gambar_produk/{gambar_kategori}")
+
+        return ""
 
 
 # Tabel preferensi pengguna

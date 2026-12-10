@@ -341,6 +341,46 @@
     text-decoration: underline;
 }
 
+/* ---------- Lupa kata sandi ---------- */
+
+/* Label "Kata sandi" (kiri) dan tautan "Lupa kata sandi?" (kanan) satu baris */
+.au-field .au-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 7px;
+}
+
+.au-field .au-label-row label {
+    margin-bottom: 0;
+}
+
+/* Tautan kecil berwarna marun, sama seperti tautan "Daftar sekarang" */
+.sb-body .au-label-row .au-forgot {
+    color: var(--sb-accent);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sb-body .au-label-row .au-forgot:hover {
+    color: var(--sb-accent-dark);
+    text-decoration: underline;
+}
+
+/* Kotak keterangan di halaman "Cek email Anda" */
+.au-info {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--sb-border);
+    border-radius: 12px;
+    background: var(--sb-accent-soft);
+    color: var(--sb-text);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
 /* ---------- Responsif ---------- */
 
 @media (max-width: 960px) {

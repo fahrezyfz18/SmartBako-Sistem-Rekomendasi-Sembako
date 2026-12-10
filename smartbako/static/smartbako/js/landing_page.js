@@ -1,10 +1,12 @@
 /* ==================================================
-   SMARTBAKO - PANEL PENGGUNA
-   (Navbar dan menu HP ditangani Bootstrap.)
+   SMARTBAKO - HALAMAN PUBLIK (LANDING PAGE)
+   Dipakai oleh base_publik.html.
    1. Baki perbandingan produk (maks. 3, sesuai US-07)
    2. Penandaan harga termurah pada tabel perbandingan
    3. Pilihan cepat anggaran pada formulir preferensi (tombol aktif ikut ditandai)
    4. Angka berjalan pada statistik hero beranda
+   5. Tombol menu (hamburger) di layar kecil
+   6. Tombol lihat/sembunyikan kata sandi (halaman masuk & daftar)
    ================================================== */
 
 (function () {
@@ -368,4 +370,86 @@
             pengamat.observe(el);
         });
     }
+
+    /* ---------- 5. Tombol menu (hamburger) di layar kecil ----------
+       Klik tombol: menu dibuka/ditutup dengan menambah class "is-open"
+       pada <header id="sb-nav">. CSS yang menampilkan menunya.
+       Klik "didengarkan" di seluruh halaman, jadi tetap bekerja
+       walaupun tombolnya lebih dari satu atau posisinya berpindah. */
+
+    var nav = document.getElementById('sb-nav');
+
+    function aturMenu(buka) {
+        if (!nav) {
+            return;
+        }
+
+        nav.classList.toggle('is-open', buka);
+
+        document.querySelectorAll('[data-nav-toggle]').forEach(function (tombol) {
+            tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
+            tombol.setAttribute('aria-label', buka ? 'Tutup menu' : 'Buka menu');
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        // Klik pada tombol menu: buka atau tutup.
+        if (e.target.closest('[data-nav-toggle]')) {
+            aturMenu(!nav.classList.contains('is-open'));
+            return;
+        }
+
+        // Klik pada link di dalam menu: tutup menu.
+        if (e.target.closest('.sb-nav__menu a')) {
+            aturMenu(false);
+        }
+    });
+
+    // Tutup menu dengan tombol Esc.
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && nav && nav.classList.contains('is-open')) {
+            aturMenu(false);
+        }
+    });
+
+    // Navbar diberi bayangan saat halaman di-scroll (class sudah ada di CSS).
+    function cekScroll() {
+        if (nav) {
+            nav.classList.toggle('is-scrolled', window.scrollY > 8);
+        }
+    }
+
+    window.addEventListener('scroll', cekScroll, { passive: true });
+    cekScroll();
+
+    /* ---------- 6. Tombol lihat/sembunyikan kata sandi ----------
+       Tombol memakai atribut data-toggle-password="id_input".
+       Klik: jenis input berganti antara "password" (titik-titik)
+       dan "text" (terlihat), lalu tulisan tombol ikut berganti. */
+
+    document.addEventListener('click', function (e) {
+        var tombol = e.target.closest('[data-toggle-password]');
+
+        if (!tombol) {
+            return;
+        }
+
+        var input = document.getElementById(tombol.getAttribute('data-toggle-password'));
+
+        if (!input) {
+            return;
+        }
+
+        var sedangTersembunyi = input.type === 'password';
+
+        input.type = sedangTersembunyi ? 'text' : 'password';
+        tombol.textContent = sedangTersembunyi ? 'Sembunyikan' : 'Lihat';
+        tombol.setAttribute(
+            'aria-label',
+            sedangTersembunyi ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
+        );
+
+        // Kursor tetap di kolom kata sandi agar bisa lanjut mengetik.
+        input.focus();
+    });
 })();

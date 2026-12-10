@@ -45,9 +45,9 @@
                     {% for produk in produk_dipilih %}
                         <td>
 
-                            {% if produk.gambar %}
+                            {% if produk.url_gambar %}
 
-                                <img src="{{ produk.gambar.url }}" alt="" class="sb-compare-img">
+                                <img src="{{ produk.url_gambar }}" alt="" class="sb-compare-img">
 
                             {% else %}
 

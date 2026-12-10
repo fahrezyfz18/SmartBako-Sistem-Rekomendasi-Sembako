@@ -19,9 +19,8 @@
 {% block content %}
 <div class="row g-4">
     <div class="col-lg-4">
-        <section class="sb-card p-4 text-center">
-            {% if produk.gambar %}
-                <img src="{{ produk.gambar.url }}" alt="Foto {{ produk.nama }}" class="sb-detail-image">
+        <section class="sb-card p-4 text-center">{% if produk.url_gambar %}
+                <img src="{{ produk.url_gambar }}" alt="Foto {{ produk.nama }}" class="sb-detail-image">
             {% else %}
                 <div class="sb-detail-image sb-thumb-placeholder mx-auto"><span><i class="bi bi-image fs-1 d-block"></i>Belum ada foto</span></div>
             {% endif %}

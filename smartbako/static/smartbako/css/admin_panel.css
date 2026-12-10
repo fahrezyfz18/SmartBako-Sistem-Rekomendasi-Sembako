@@ -573,3 +573,15 @@ a.sb-card:hover {
 .border-dashed {
     border-style: dashed !important;
 }
+
+
+/* Ukuran foto kecil produk (dipakai thumbnail_produk.html) */
+.sb-thumb--48 {
+    width: 48px;
+    height: 48px;
+}
+
+.sb-thumb--40 {
+    width: 40px;
+    height: 40px;
+}

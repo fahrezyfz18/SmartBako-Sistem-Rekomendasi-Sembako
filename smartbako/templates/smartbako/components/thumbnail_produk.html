@@ -1,10 +1,12 @@
 {% comment %}
     Foto kecil produk; tampil ikon bila produk belum punya foto.
-    Parameter: produk, ukuran (px, default 48).
+    Parameter: produk, ukuran (48 = default, 40 = lebih kecil).
+    Ukuran diatur lewat class CSS (sb-thumb--40 / sb-thumb--48)
+    agar tidak ada tag Django di dalam atribut style.
     Pakai: {% include 'smartbako/components/thumbnail_produk.html' with produk=produk ukuran=40 %}
 {% endcomment %}
-{% if produk.gambar %}
-    <img src="{{ produk.gambar.url }}" alt="" class="sb-thumb" style="width:{{ ukuran|default:48 }}px;height:{{ ukuran|default:48 }}px" loading="lazy">
+{% if produk.url_gambar %}
+    <img src="{{ produk.url_gambar }}" alt="" class="sb-thumb sb-thumb--{{ ukuran|default:48 }}" loading="lazy">
 {% else %}
-    <span class="sb-thumb sb-thumb-placeholder" style="width:{{ ukuran|default:48 }}px;height:{{ ukuran|default:48 }}px" aria-hidden="true"><i class="bi bi-image"></i></span>
+    <span class="sb-thumb sb-thumb-placeholder sb-thumb--{{ ukuran|default:48 }}" aria-hidden="true"><i class="bi bi-image"></i></span>
 {% endif %}

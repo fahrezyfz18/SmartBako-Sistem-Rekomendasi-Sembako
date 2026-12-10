@@ -1,4 +1,3 @@
-
 {% extends 'smartbako/base_publik.html' %}
 {% load static %}
 
@@ -76,7 +75,11 @@
 
                 {# Input kata sandi pengguna #}
                 <div class="au-field au-field--password">
-                    <label for="password">Kata sandi</label>
+                    {# Label kata sandi dan tautan lupa kata sandi #}
+                    <div class="au-label-row">
+                        <label for="password">Kata sandi</label>
+                        <a href="{% url 'smartbako:lupa_password' %}" class="au-forgot">Lupa kata sandi?</a>
+                    </div>
                     <div class="au-field__control">
                         <input
                             type="password"

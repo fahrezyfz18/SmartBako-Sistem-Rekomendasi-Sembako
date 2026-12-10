@@ -5,8 +5,8 @@
 
 <article class="sb-pcard">
     <div class="sb-pcard__media">
-        {% if produk.gambar %}
-            <img src="{{ produk.gambar.url }}" alt="{{ produk.nama }}" loading="lazy">
+        {% if produk.url_gambar %}
+            <img src="{{ produk.url_gambar }}" alt="{{ produk.nama }}" loading="lazy">
         {% else %}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
         {% endif %}

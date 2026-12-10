@@ -42,9 +42,9 @@
             <div class="sb-detail-media">
 
                 {# Memeriksa apakah produk memiliki gambar #}
-                {% if produk.gambar %}
+                {% if produk.url_gambar %}
 
-                    <img src="{{ produk.gambar.url }}" alt="Foto {{ produk.nama }}" class="sb-detail-image">
+                    <img src="{{ produk.url_gambar }}" alt="Foto {{ produk.nama }}" class="sb-detail-image">
 
                 {% else %}
 
