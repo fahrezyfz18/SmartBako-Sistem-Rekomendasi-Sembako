@@ -1,11 +1,10 @@
-
 """
 Layanan rekomendasi produk SmartBako.
 
 Metode yang digunakan adalah Content-Based Filtering.
 
 Tahapan:
-1. Memilih produk berdasarkan stok dan anggaran.
+1. Memilih produk berdasarkan kategori, stok, dan anggaran.
 2. Membersihkan teks produk dan preferensi.
 3. Menghitung bobot kata menggunakan TF-IDF.
 4. Menghitung kemiripan menggunakan Cosine Similarity.
@@ -108,14 +107,19 @@ def ambil_kandidat_produk(preferensi):
     """
     Mengambil produk yang memenuhi syarat awal.
 
-    Produk harus memiliki stok dan harganya
-    berada dalam rentang anggaran pengguna.
+    Produk harus berasal dari kategori yang dipilih pengguna,
+    memiliki stok, dan harganya berada dalam rentang anggaran.
     """
 
     produk = Produk.objects.filter(
         stok__gt=0,
         harga__lte=preferensi.budget_max,
     ).select_related("kategori")
+
+    # Kategori adalah syarat wajib: hanya produk dari kategori
+    # yang dipilih pengguna yang boleh direkomendasikan.
+    if preferensi.kategori_id:
+        produk = produk.filter(kategori_id=preferensi.kategori_id)
 
     # Jika pengguna mengisi anggaran minimum,
     # produk yang lebih murah dari batas tersebut tidak diambil.
@@ -138,7 +142,7 @@ def hitung_rekomendasi(preferensi, daftar_produk, batas=BATAS_REKOMENDASI):
     produk tetap ditampilkan berdasarkan harga termurah.
     """
 
-    # Memilih produk yang memenuhi stok dan anggaran.
+    # Memilih produk yang memenuhi kategori, stok, dan anggaran.
     kandidat = [
         produk for produk in daftar_produk
         if produk.stok > 0
@@ -146,6 +150,10 @@ def hitung_rekomendasi(preferensi, daftar_produk, batas=BATAS_REKOMENDASI):
         and (
             preferensi.budget_min is None
             or produk.harga >= preferensi.budget_min
+        )
+        and (
+            not preferensi.kategori_id
+            or produk.kategori_id == preferensi.kategori_id
         )
     ]
 

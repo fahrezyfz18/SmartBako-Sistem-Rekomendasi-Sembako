@@ -98,6 +98,19 @@ class RekomendasiTests(DataUjiMixin, TestCase):
 
         self.assertEqual([produk for produk, _ in hasil], [self.minyak])
 
+    def test_kategori_menjadi_syarat_wajib(self):
+        # Pengguna memilih kategori Minyak, tetapi menulis kata "beras".
+        # Produk beras tetap tidak boleh ikut direkomendasikan.
+        preferensi = Preferensi(
+            pengguna=self.pengguna,
+            kategori=self.kategori_minyak,
+            budget_max=Decimal("100000"),
+            kebutuhan_tambahan="beras pandan wangi",
+        )
+        hasil = hitung_rekomendasi(preferensi, Produk.objects.all())
+
+        self.assertEqual([produk for produk, _ in hasil], [self.minyak])
+
     def test_simpan_rekomendasi_membuat_detail(self):
         preferensi = Preferensi.objects.create(
             pengguna=self.pengguna,
