@@ -420,3 +420,34 @@ class ModelProdukTests(DataUjiMixin, TestCase):
     def test_harga_per_satuan(self):
         self.assertEqual(self.beras.harga_per_satuan, Decimal("15000"))
         self.assertIsNone(self.stok_habis.harga_per_satuan)
+
+
+class BatasLoginTests(DataUjiMixin, TestCase):
+    """Login dikunci sementara setelah terlalu sering salah."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def login(self, password):
+        return self.client.post(
+            reverse("smartbako:login"),
+            {"email": "budi@contoh.com", "password": password},
+        )
+
+    def test_dikunci_setelah_lima_kali_salah(self):
+        for _ in range(5):
+            self.login("salah")
+
+        # Kata sandi benar pun ditolak selama masih dikunci.
+        respons = self.login(PASSWORD)
+        self.assertEqual(respons.status_code, 200)
+        self.assertContains(respons, "Terlalu banyak percobaan masuk")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_berhasil_mengatur_ulang_hitungan(self):
+        for _ in range(4):
+            self.login("salah")
+
+        respons = self.login(PASSWORD)
+        self.assertRedirects(respons, reverse("smartbako:beranda"))
