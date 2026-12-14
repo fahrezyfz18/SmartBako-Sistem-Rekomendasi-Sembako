@@ -2,6 +2,7 @@
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.core.cache import cache
 from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -12,10 +13,21 @@ from .models import Kategori, Produk
 
 User = get_user_model()
 
+# Pembatasan percobaan login (mencegah orang menebak kata sandi).
+BATAS_GAGAL_LOGIN = 5          # maksimal salah berturut-turut
+LAMA_KUNCI_LOGIN = 15 * 60     # lama dikunci: 15 menit (dalam detik)
+
 
 # ==================================================
 # FUNGSI PENDUKUNG
 # ==================================================
+
+# Membuat "nama laci" penyimpan jumlah login gagal
+# untuk kombinasi email dan alamat IP tertentu.
+def kunci_login_gagal(request, email):
+    alamat_ip = request.META.get("REMOTE_ADDR", "")
+    return f"login_gagal:{email}:{alamat_ip}"
+
 
 # Fungsi untuk mencari dan memfilter produk.
 def filter_katalog(request, produk_list):
@@ -157,6 +169,22 @@ def login_pengguna(request):
         email = request.POST.get("email", "").strip().lower()
         password = request.POST.get("password", "")
 
+        # Mengecek berapa kali email ini sudah salah login dari perangkat ini.
+        kunci = kunci_login_gagal(request, email)
+        jumlah_gagal = cache.get(kunci, 0)
+
+        # Jika sudah terlalu sering salah, login ditolak sementara.
+        if jumlah_gagal >= BATAS_GAGAL_LOGIN:
+            messages.error(
+                request,
+                "Terlalu banyak percobaan masuk. Silakan coba lagi dalam 15 menit.",
+            )
+            return render(
+                request,
+                "smartbako/auth/login.html",
+                {"tujuan": tujuan},
+            )
+
         user = None
 
         # Mencari akun berdasarkan email.
@@ -175,6 +203,9 @@ def login_pengguna(request):
         # Jika login berhasil.
         if user is not None:
 
+            # Login berhasil: hitungan salah login dihapus.
+            cache.delete(kunci)
+
             # Menyimpan status login pengguna.
             login(request, user)
 
@@ -191,7 +222,9 @@ def login_pengguna(request):
                 halaman_awal_pengguna(user)
             )
 
-        # Jika email atau kata sandi salah.
+        # Jika email atau kata sandi salah, hitungan salah login ditambah 1.
+        cache.set(kunci, jumlah_gagal + 1, LAMA_KUNCI_LOGIN)
+
         messages.error(
             request,
             "Email atau kata sandi salah, atau akun tidak aktif.",
