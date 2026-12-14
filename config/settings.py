@@ -1,4 +1,3 @@
-
 """
 Pengaturan utama proyek SmartBako.
 """
@@ -184,6 +183,8 @@ DEFAULT_FROM_EMAIL = config(
 
 # Tautan lupa kata sandi berlaku selama 1 jam (dalam detik).
 PASSWORD_RESET_TIMEOUT = 60 * 60
+
+
 # ==================================================
 # PENGATURAN PRODUKSI
 # ==================================================
@@ -194,3 +195,17 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
+
+    # Semua akses http:// otomatis dialihkan ke https://.
+    SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=True, cast=bool)
+
+    # HSTS: browser diminta selalu memakai HTTPS untuk situs ini.
+    # Mulai dari 1 jam dulu; setelah yakin HTTPS stabil, naikkan
+    # (misalnya 31536000 = 1 tahun) lewat file .env.
+    SECURE_HSTS_SECONDS = config("SECURE_HSTS_SECONDS", default=3600, cast=int)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+
+    # Subdomain dan "preload" sengaja tidak diaktifkan (sulit dibatalkan),
+    # jadi peringatan Django untuk dua hal itu didiamkan.
+    SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
