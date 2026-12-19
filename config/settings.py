@@ -29,6 +29,9 @@ ALLOWED_HOSTS = config(
     cast=Csv(),
 )
 
+# Alamat HTTPS yang dipercaya untuk formulir (dipakai saat online).
+CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
+
 
 # ==================================================
 # APLIKASI
@@ -209,3 +212,4 @@ if not DEBUG:
     # Subdomain dan "preload" sengaja tidak diaktifkan (sulit dibatalkan),
     # jadi peringatan Django untuk dua hal itu didiamkan.
     SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
+    
