@@ -305,6 +305,20 @@ class FilterKatalogForm(forms.Form):
         }),
     )
 
+    # Memastikan harga minimum tidak lebih besar dari harga maksimum.
+    def clean(self):
+        data = super().clean()
+
+        harga_min = data.get("harga_min")
+        harga_max = data.get("harga_max")
+
+        if harga_min is not None and harga_max is not None and harga_min > harga_max:
+            raise ValidationError(
+                "Harga minimum tidak boleh melebihi harga maksimum."
+            )
+
+        return data
+
 
 # 4. FORM PROFIL PENGGUNA
 

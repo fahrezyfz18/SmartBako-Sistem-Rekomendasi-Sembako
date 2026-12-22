@@ -451,3 +451,60 @@ class BatasLoginTests(DataUjiMixin, TestCase):
 
         respons = self.login(PASSWORD)
         self.assertRedirects(respons, reverse("smartbako:beranda"))
+
+
+class PerbaikanSprint3Tests(DataUjiMixin, TestCase):
+    """Pengujian BUG-07, BUG-08, BUG-09, dan BUG-10."""
+
+    def test_filter_harga_min_melebihi_maks_ditolak(self):
+        self.client.force_login(User.objects.get(email="budi@contoh.com"))
+        respons = self.client.get(
+            reverse("smartbako:katalog"),
+            {"harga_min": "90000", "harga_max": "10000"},
+        )
+        self.assertContains(respons, "Harga minimum tidak boleh melebihi harga maksimum.")
+
+    def test_halaman_memuat_pengunci_tombol_kirim(self):
+        self.assertContains(self.client.get(reverse("smartbako:login")), "kunci_kirim.js")
+
+    def test_halaman_404_bergaya_smartbako(self):
+        respons = self.client.get("/alamat-yang-tidak-ada/")
+        self.assertContains(respons, "Halaman tidak ditemukan", status_code=404)
+
+    def test_halaman_500_bergaya_smartbako(self):
+        from django.test import RequestFactory
+        from django.views.defaults import server_error
+
+        respons = server_error(RequestFactory().get("/"))
+        self.assertContains(respons, "Terjadi kesalahan", status_code=500)
+
+    def test_lupa_password_sampai_selesai(self):
+        import re
+
+        from django.core import mail
+
+        respons = self.client.post(
+            reverse("smartbako:lupa_password"),
+            {"email": "budi@contoh.com"},
+            follow=True,
+        )
+        self.assertContains(respons, "Periksa email Anda")
+        self.assertEqual(len(mail.outbox), 1)
+
+        # Membuka tautan di email, lalu menyimpan kata sandi baru.
+        tautan = re.search(r"https?://[^/]+(/reset-password/\S+)", mail.outbox[0].body).group(1)
+        respons = self.client.get(tautan, follow=True)
+        self.assertContains(respons, "Buat kata sandi baru")
+
+        baru = "SandiBaru#2027"
+        respons = self.client.post(
+            respons.request["PATH_INFO"],
+            {"new_password1": baru, "new_password2": baru},
+            follow=True,
+        )
+        self.assertContains(respons, "Kata sandi berhasil diganti")
+        self.assertTrue(User.objects.get(email="budi@contoh.com").check_password(baru))
+
+        # Tautan yang sudah dipakai tidak dapat digunakan lagi.
+        respons = self.client.get(tautan, follow=True)
+        self.assertContains(respons, "Tautan tidak berlaku")
